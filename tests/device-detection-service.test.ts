@@ -36,7 +36,7 @@ const variant = {
 };
 
 function queryResult(data: unknown, error: unknown = null) {
-  const query: Record<string, any> = {};
+  const query: Record<string, unknown> = {};
 
   for (const method of ["select", "eq", "ilike", "limit", "in"]) {
     query[method] = vi.fn(() => query);
@@ -118,7 +118,6 @@ describe("detectDevice service", () => {
 
   it("returns partial matches as suggestions, not confirmed identifications", async () => {
     queueResults(
-      { data: [] },
       { data: [] },
       { data: [device] },
       { data: [variant] },

@@ -25,7 +25,7 @@ const device = {
 };
 
 function queryResult(data: unknown, error: unknown = null) {
-  const query: Record<string, any> = {};
+  const query: Record<string, unknown> = {};
 
   for (const method of ["select", "ilike", "limit"]) {
     query[method] = vi.fn(() => query);

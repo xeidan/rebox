@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import DeviceDetection, {
@@ -67,8 +67,10 @@ function formatValue(value: unknown): string {
 function DevicePageContent() {
   const searchParams = useSearchParams();
 
+  const queryModel = searchParams.get("model");
+
   const [type, setType] = useState<"model" | "model_number">("model");
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(queryModel ?? "");
   const [browserDevice, setBrowserDevice] =
     useState<DetectedDevice | null>(null);
 
@@ -90,17 +92,7 @@ function DevicePageContent() {
   const [requestError, setRequestError] = useState("");
   const [requestSubmitted, setRequestSubmitted] = useState(false);
 
-  const queryModel = searchParams.get("model");
-
-  useEffect(() => {
-    
-    if (queryModel) {
-      setType("model");
-      setValue(queryModel);
-    }
-  }, [queryModel]);
-
-  const handleDeviceDetected = useCallback(
+const handleDeviceDetected = useCallback(
     (device: DetectedDevice) => {
       setBrowserDevice(device);
 
@@ -568,7 +560,7 @@ function DevicePageContent() {
             ) : (
               <>
                 <h2 className="text-xl font-bold text-gray-950">
-                  Can't find your device?
+                  Can&apos;t find your device?
                 </h2>
 
                 <p className="mt-2 text-sm text-gray-500">

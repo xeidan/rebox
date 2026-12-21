@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
-
+import { useState } from "react";
 import {
   Menu,
   Search,
@@ -13,505 +12,303 @@ import {
   X,
   ChevronDown,
 } from "lucide-react";
+import { useCart } from "@/components/cart/cart-provider";
+
+const LOGO =
+  "https://dahlqmbcazlotvybyykx.supabase.co/storage/v1/object/public/branding/rebox-logo.png";
 
 const marketplaceCategories = [
-  {
-    name: "Great Deals",
-    href: "/products/great-deals",
-  },
-  {
-    name: "Smartphones",
-    href: "/products/smartphones",
-  },
-  {
-    name: "Laptops",
-    href: "/products/laptops",
-  },
-  {
-    name: "Tablets",
-    href: "/products/tablets",
-  },
-  {
-    name: "Gaming",
-    href: "/products/gaming",
-  },
-  {
-    name: "Smartwatches",
-    href: "/products/smartwatches",
-  },
-  {
-    name: "Audio",
-    href: "/products/audio",
-  },
-  {
-    name: "Accessories",
-    href: "/products/accessories",
-  },
+  { name: "Great Deals", href: "/products/great-deals" },
+  { name: "Smartphones", href: "/products/smartphones" },
+  { name: "Laptops", href: "/products/laptops" },
+  { name: "Tablets", href: "/products/tablets" },
+  { name: "Gaming", href: "/products/gaming" },
+  { name: "Smartwatches", href: "/products/smartwatches" },
+  { name: "Audio", href: "/products/audio" },
+  { name: "Accessories", href: "/products/accessories" },
 ];
 
 const navLinks = [
-  {
-    name: "Trade In",
-    href: "/trade-in",
-  },
-  {
-    name: "About",
-    href: "/about",
-  },
-  {
-    name: "Support",
-    href: "/support",
-  },
+  { name: "Trade In", href: "/trade-in" },
+  { name: "About", href: "/about" },
+  { name: "Support", href: "/support" },
 ];
 
+function CartLink({ mobile = false }: { mobile?: boolean }) {
+  const { count } = useCart();
 
+  const size = mobile ? "h-11 w-11" : "h-12 w-12";
+
+  return (
+    <Link
+      href="/cart"
+      aria-label={`Shopping cart, ${count} items`}
+      className={`relative flex ${size} shrink-0 items-center justify-center rounded-full border border-[#ececec] bg-white transition-colors hover:bg-[#fafafa]`}
+    >
+      <ShoppingCart className="h-5 w-5 text-[#111111]" />
+
+      {count > 0 && (
+        <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#6b50c9] px-1 text-[10px] font-bold text-white">
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function SearchBox({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <div
+      className={`group relative flex ${
+        mobile ? "h-12" : "h-14"
+      } w-full items-center rounded-full p-[1px]`}
+    >
+      <div className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-violet-500 opacity-0 transition-opacity group-focus-within:opacity-100" />
+
+      <div
+        className={`relative flex h-full w-full items-center rounded-full border border-[#e7e7e8] bg-[#f8f8fb] ${
+          mobile ? "px-4" : "px-6"
+        } transition-colors group-focus-within:border-transparent group-focus-within:bg-white`}
+      >
+        <Search className="mr-3 h-5 w-5 shrink-0 text-gray-400" />
+
+        <input
+          type="search"
+          placeholder={mobile ? "Search..." : "Search devices, brands or IMEI..."}
+          aria-label="Search products"
+          className={`w-full min-w-0 bg-transparent font-medium text-[#111111] outline-none placeholder:text-gray-400 ${
+            mobile ? "text-sm" : "text-[15px]"
+          }`}
+        />
+      </div>
+    </div>
+  );
+}
+
+function VerifyLink() {
+  return (
+    <Link
+      href="/device"
+      className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-[#ececec] bg-white px-4 text-sm font-semibold text-[#111111] transition-colors hover:bg-[#fafafa]"
+    >
+      <ShieldCheck className="h-4 w-4" />
+      Rebox Verify
+    </Link>
+  );
+}
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<
-    "marketplace" | "tradein" | "about" | "support" | null
-  >(null);
   const [mobileMarketplaceOpen, setMobileMarketplaceOpen] = useState(false);
 
-  const closeTimer = useRef<NodeJS.Timeout | null>(null);
-
-  const openMenu = (
-    menu: "marketplace" | "tradein" | "about" | "support"
-  ) => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setActiveMenu(menu);
-  };
-
-  const closeMenu = () => {
-    closeTimer.current = setTimeout(() => {
-      setActiveMenu(null);
-    }, 120);
+  const closeMobileMenu = () => {
+    setMenuOpen(false);
+    setMobileMarketplaceOpen(false);
   };
 
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-[#ececec] bg-white/95 backdrop-blur-xl">
-
-        {/* ============================= */}
-        {/* DESKTOP NAV */}
-        {/* ============================= */}
+        {/* DESKTOP NAVIGATION */}
         <div className="hidden lg:block">
+          <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-8 px-6">
+            <Link href="/" className="shrink-0">
+              <Image
+                src={LOGO}
+                alt="Rebox"
+                width={150}
+                height={42}
+                priority
+                className="h-auto w-auto object-contain"
+              />
+            </Link>
 
-          {/* TOP ROW */}
-          <div className="">
-
-            <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
-
-              {/* LEFT */}
-              <div className="flex items-center gap-8">
-
-                {/* LOGO */}
-                <Link href="/" className="shrink-0">
-
-                  <Image
-                    src="https://dahlqmbcazlotvybyykx.supabase.co/storage/v1/object/public/branding/rebox-logo.png"
-                    alt="Rebox"
-                    width={150}
-                    height={42}
-                    priority
-                    className="h-auto w-auto object-contain"
-                  />
-
-                </Link>
-
+            <div className="flex flex-1 justify-center">
+              <div className="w-full max-w-3xl">
+                <SearchBox />
               </div>
-
-              {/* SEARCH */}
-              <div className="flex flex-1 justify-center px-10">
-
-                <div className="group relative flex h-14 w-full max-w-3xl items-center rounded-full p-[1px]">
-
-                  
-                  {/* BORDER */}
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-violet-500 opacity-0 transition-all duration-300 group-focus-within:opacity-100" />
-
-                  {/* INPUT */}
-                  <div className="relative flex h-full w-full items-center rounded-full border border-[#e7e7e8] bg-[#f8f8fb] px-6 transition-all duration-300 group-focus-within:border-transparent group-focus-within:bg-white">
-
-                    <Search className="mr-3 h-5 w-5 text-gray-400" />
-
-                    <input
-                      type="text"
-                      placeholder="Search devices, brands or IMEI..."
-                      className="w-full bg-transparent text-[15px] font-medium text-[#111111] outline-none placeholder:text-gray-400"
-                    />
-
-                  </div>
-
-                </div>
-
-              </div>
-
-              {/* ACTIONS */}
-              <div className="flex items-center gap-3">
-
-                {/* CART */}
-                <button className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ececec] bg-white transition-all hover:bg-[#fafafa]">
-
-                  <ShoppingCart className="h-5 w-5 text-[#111111]" />
-
-                </button>
-
-                {/* USER */}
-                <button className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ececec] bg-white transition-all hover:bg-[#fafafa]">
-
-                  <User className="h-5 w-5 text-[#111111]" />
-
-                </button>
-
-              </div>
-
             </div>
 
-          </div>
+            <div className="flex shrink-0 items-center gap-3">
+              <CartLink />
 
-          {/* SECOND ROW */}
-        <div className="relative h-16 border-b border-[#f1f1f1] bg-white">
-
-          <div
-            className="mx-auto flex h-full max-w-7xl items-center justify-between px-6"
-            onMouseLeave={closeMenu}
-          >
-
-            <div className="flex h-full items-center gap-10">
-
-              {/* Marketplace */}
-              <div
-                onMouseEnter={() => openMenu("marketplace")}
-                className="group relative flex h-full items-center"
-              >
-                <Link
-                  href="/products"
-                  className="flex h-full items-center text-[15px] font-medium text-[#111111] transition-colors hover:text-violet-600"
-                >
-                  Marketplace
-
-                  <ChevronDown
-                    className={`ml-1 h-4 w-4 transition-all duration-300 ${
-                      activeMenu === "marketplace" ? "rotate-180" : ""
-                    }`}
-                  />
-
-                  <span
-                    className={`absolute bottom-0 left-0 h-[2px] bg-violet-600 transition-all duration-300 ${
-                      activeMenu === "marketplace"
-                        ? "w-full"
-                        : "w-0 group-hover:w-full"
-                    }`}
-                  />
-                </Link>
-              </div>
-
-              {/* Trade In */}
               <button
-                onMouseEnter={() => openMenu("tradein")}
-                className="group relative flex h-full items-center text-[15px] font-medium text-[#111111] transition-colors hover:text-violet-600"
+                type="button"
+                aria-label="Account"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ececec] bg-white transition-colors hover:bg-[#fafafa]"
               >
-                Trade In
-
-                <ChevronDown
-                  className={`ml-1 h-4 w-4 transition-all duration-300 ${
-                    activeMenu === "tradein" ? "rotate-180" : ""
-                  }`}
-                />
-
-                <span
-                  className={`absolute bottom-0 left-0 h-[2px] bg-violet-600 transition-all duration-300 ${
-                    activeMenu === "tradein"
-                      ? "w-full"
-                      : "w-0 group-hover:w-full"
-                  }`}
-                />
-              </button>
-
-            {/* About */}
-            <button
-              onMouseEnter={() => openMenu("about")}
-              className="group relative flex h-full items-center text-[15px] font-medium text-[#111111] transition-colors hover:text-violet-600"
-            >
-              About
-
-              <ChevronDown
-                className={`ml-1 h-4 w-4 transition-all duration-300 ${
-                  activeMenu === "about" ? "rotate-180" : ""
-                }`}
-              />
-
-              <span
-                className={`absolute bottom-0 left-0 h-[2px] bg-violet-600 transition-all duration-300 ${
-                  activeMenu === "about"
-                    ? "w-full"
-                    : "w-0 group-hover:w-full"
-                }`}
-              />
-            </button>
-
-            {/* Support */}
-            <button
-              onMouseEnter={() => openMenu("support")}
-              className="group relative flex h-full items-center text-[15px] font-medium text-[#111111] transition-colors hover:text-violet-600"
-            >
-              Support
-
-              <ChevronDown
-                className={`ml-1 h-4 w-4 transition-all duration-300 ${
-                  activeMenu === "support" ? "rotate-180" : ""
-                }`}
-              />
-
-              <span
-                className={`absolute bottom-0 left-0 h-[2px] bg-violet-600 transition-all duration-300 ${
-                  activeMenu === "support"
-                    ? "w-full"
-                    : "w-0 group-hover:w-full"
-                }`}
-              />
-            </button>
-
-            </div>
-
-            {/* Verify Button */}
-            <button
-              className="flex h-12 items-center gap-2 rounded-full border border-[#ececec] bg-white px-5 text-[14px] font-semibold text-[#111111] transition-all duration-300 hover:bg-[#fafafa]"
-            >
-              <ShieldCheck className="h-4 w-4" />
-              Rebox Verify
-            </button>
-          </div>
-
-          {/* Mega Menu */}
-          {activeMenu && (
-            <div
-              onMouseEnter={() => {
-                if (closeTimer.current) {
-                  clearTimeout(closeTimer.current);
-                }
-              }}
-              onMouseLeave={closeMenu}
-              className="absolute left-0 top-full w-full border-t border-[#ececec] bg-white shadow-lg"
-            >
-              <div className="mx-auto max-w-7xl px-6 py-10">
-
-                {activeMenu === "marketplace" && (
-                  <div className="grid grid-cols-4 gap-6">
-
-                    {marketplaceCategories.map((category) => (
-                      <Link
-                        key={category.name}
-                        href={category.href}
-                        className="rounded-xl p-4 transition hover:bg-[#f8f8fb]"
-                      >
-                        {category.name}
-                      </Link>
-                    ))}
-
-                  </div>
-                )}
-
-                {activeMenu === "tradein" && (
-                  <h2>Trade In Menu</h2>
-                )}
-
-                {activeMenu === "about" && (
-                  <h2>About Menu</h2>
-                )}
-
-                {activeMenu === "support" && (
-                  <h2>Support Menu</h2>
-                )}
-
-              </div>
-            </div>
-          )}
-
-        </div>
-
-        </div>
-
-        {/* ============================= */}
-        {/* MOBILE NAV */}
-        {/* ============================= */}
-        <div className="lg:hidden">
-
-          {/* TOP ROW */}
-          <div className="flex items-center justify-between px-4 py-4">
-
-            {/* LEFT */}
-            <div className="flex items-center gap-3">
-
-              {/* HAMBURGER */}
-              <button
-                onClick={() => setMenuOpen(true)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#ececec] bg-white"
-              >
-                <Menu className="h-5 w-5 text-[#111111]" />
-              </button>
-
-              {/* LOGO */}
-              <Link href="/" className="shrink-0">
-
-                <Image
-                  src="https://dahlqmbcazlotvybyykx.supabase.co/storage/v1/object/public/branding/rebox-logo.png"
-                  alt="Rebox"
-                  width={125}
-                  height={36}
-                  priority
-                  className="h-auto w-auto object-contain"
-                />
-
-              </Link>
-
-            </div>
-
-            {/* RIGHT */}
-            <div className="flex items-center gap-2">
-
-              {/* CART */}
-              <button className="flex h-11 w-11 items-center justify-center rounded-full border border-[#ececec] bg-white">
-
-                <ShoppingCart className="h-5 w-5 text-[#111111]" />
-
-              </button>
-
-              {/* USER */}
-              <button className="flex h-11 w-11 items-center justify-center rounded-full border border-[#ececec] bg-white">
-
                 <User className="h-5 w-5 text-[#111111]" />
-
               </button>
-
             </div>
-
           </div>
 
-          {/* SEARCH + Rebox Verify */}
-          <div className="flex items-center gap-3 px-4 pb-4">
-
-            {/* SEARCH */}
-            <div className="group relative flex h-12 flex-1 items-center rounded-full p-[1px]">
-
-              {/* BORDER */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-violet-500 opacity-0 transition-all duration-300 group-focus-within:opacity-100" />
-
-              {/* INPUT */}
-              <div className="relative flex h-full w-full items-center rounded-full border border-[#e7e7e8] bg-[#f8f8fb] px-5 transition-all duration-300 group-focus-within:border-transparent group-focus-within:bg-white">
-
-                <Search className="mr-3 h-5 w-5 text-gray-400" />
-
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  className="w-full bg-transparent text-[14px] font-medium text-[#111111] outline-none placeholder:text-gray-400"
-                />
-
-              </div>
-
-            </div>
-
-            {/* Rebox Verify */}
-            <button className="flex h-12 shrink-0 items-center gap-2 rounded-full border border-[#ececec] bg-white px-4 text-[14px] font-semibold text-[#111111]">
-
-              <ShieldCheck className="h-4 w-4" />
-
-              Rebox Verify
-
-            </button>
-
-          </div>
-
-        </div>
-
-      </header>
-
-      {/* ============================= */}
-      {/* MOBILE MENU */}
-      {/* ============================= */}
-      {menuOpen && (
-
-        <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm lg:hidden">
-
-          {/* PANEL */}
-          <div className="absolute inset-0 h-full w-full overflow-y-auto bg-white">
-
-            {/* TOP */}
-            <div className="flex items-center justify-between border-b border-[#f1f1f1] px-5 py-5">
-
-              {/* LOGO */}
-              <Link href="/" className="shrink-0">
-
-                <Image
-                  src="https://dahlqmbcazlotvybyykx.supabase.co/storage/v1/object/public/branding/rebox-logo.png"
-                  alt="Rebox"
-                  width={125}
-                  height={36}
-                  priority
-                  className="h-auto w-auto object-contain"
-                />
-
-              </Link>
-
-              {/* CLOSE */}
-              <button
-                onClick={() => setMenuOpen(false)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#ececec]"
-              >
-                <X className="h-5 w-5 text-[#111111]" />
-              </button>
-
-            </div>
-
-            {/* LINKS */}
-            <div className="flex flex-col px-5 pb-10 pt-2">
-
-            <button
-              onClick={() =>
-                setMobileMarketplaceOpen(!mobileMarketplaceOpen)
-              }
-              className="flex items-center justify-between border-b border-[#f3f3f3] py-5 text-left text-[18px] font-medium tracking-[-0.02em] text-[#111111]"
-            >
-              <span>Marketplace</span>
-              <span>{mobileMarketplaceOpen ? "−" : "+"}</span>
-            </button>
-
-            {mobileMarketplaceOpen && (
-              <div className="pb-2">
-
+          {/* DESKTOP CATEGORY LINKS */}
+          <nav className="border-t border-[#f1f0f3]">
+            <div className="mx-auto flex h-12 max-w-7xl items-center justify-between gap-6 px-6">
+              <div className="flex h-full items-center gap-7">
                 {marketplaceCategories.map((category) => (
                   <Link
                     key={category.name}
                     href={category.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="block py-4 pl-5 text-[16px] text-[#666]"
+                    className="whitespace-nowrap text-[13px] font-medium text-[#45404e] transition-colors hover:text-[#6b50c9]"
                   >
                     {category.name}
                   </Link>
                 ))}
-
               </div>
-            )}
 
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="border-b border-[#f3f3f3] py-5 text-[18px] font-medium tracking-[-0.02em] text-[#111111]"
-              >
-                {link.name}
-              </Link>
-            ))}
-
+              <div className="flex shrink-0 items-center gap-6">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    className="whitespace-nowrap text-[13px] font-medium text-[#45404e] transition-colors hover:text-[#6b50c9]"
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+              </div>
             </div>
-
-          </div>
-
+          </nav>
         </div>
 
+        {/* MOBILE NAVIGATION */}
+        <div className="lg:hidden">
+          {/* TOP ROW */}
+          <div className="flex h-[88px] items-center justify-between gap-3 px-4">
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#ececec] bg-white"
+            >
+              <Menu className="h-6 w-6 text-[#111111]" />
+            </button>
+
+            <Link href="/" className="flex min-w-0 flex-1 justify-center">
+              <Image
+                src={LOGO}
+                alt="Rebox"
+                width={150}
+                height={44}
+                priority
+                className="h-auto max-h-11 w-auto max-w-full object-contain"
+              />
+            </Link>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <CartLink mobile />
+
+              <button
+                type="button"
+                aria-label="Account"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#ececec] bg-white"
+              >
+                <User className="h-5 w-5 text-[#111111]" />
+              </button>
+            </div>
+          </div>
+
+          {/* SEARCH AND VERIFY ROW */}
+          <div className="flex items-center gap-3 px-4 pb-4">
+            <div className="min-w-0 flex-1">
+              <SearchBox mobile />
+            </div>
+
+            <VerifyLink />
+          </div>
+        </div>
+      </header>
+
+      {/* MOBILE MENU OVERLAY */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm lg:hidden"
+          onClick={closeMobileMenu}
+        >
+          <div
+            className="absolute inset-y-0 left-0 flex h-full w-full max-w-md flex-col overflow-y-auto bg-white"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {/* MENU HEADER */}
+            <div className="flex items-center justify-between border-b border-[#f1f1f1] px-5 py-5">
+              <Link href="/" onClick={closeMobileMenu} className="shrink-0">
+                <Image
+                  src={LOGO}
+                  alt="Rebox"
+                  width={125}
+                  height={36}
+                  priority
+                  className="h-auto w-auto object-contain"
+                />
+              </Link>
+
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={closeMobileMenu}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#ececec]"
+              >
+                <X className="h-5 w-5 text-[#111111]" />
+              </button>
+            </div>
+
+            {/* MENU LINKS */}
+            <div className="flex flex-col px-5 pb-10 pt-2">
+              <button
+                type="button"
+                aria-expanded={mobileMarketplaceOpen}
+                onClick={() =>
+                  setMobileMarketplaceOpen((current) => !current)
+                }
+                className="flex items-center justify-between border-b border-[#f3f3f3] py-5 text-left text-lg font-medium tracking-tight text-[#111111]"
+              >
+                <span>Marketplace</span>
+                <ChevronDown
+                  className={`h-5 w-5 transition-transform ${
+                    mobileMarketplaceOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {mobileMarketplaceOpen && (
+                <div className="border-b border-[#f3f3f3] pb-2">
+                  {marketplaceCategories.map((category) => (
+                    <Link
+                      key={category.name}
+                      href={category.href}
+                      onClick={closeMobileMenu}
+                      className="block py-4 pl-5 text-base text-[#666]"
+                    >
+                      {category.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {navLinks.map((link) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  onClick={closeMobileMenu}
+                  className="border-b border-[#f3f3f3] py-5 text-lg font-medium tracking-tight text-[#111111]"
+                >
+                  {link.name}
+                </Link>
+              ))}
+
+              <Link
+                href="/device"
+                onClick={closeMobileMenu}
+                className="mt-5 flex items-center gap-3 rounded-xl bg-[#f5f2fc] px-4 py-4 text-sm font-semibold text-[#5d46ad]"
+              >
+                <ShieldCheck className="h-5 w-5" />
+                Rebox Verify
+              </Link>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );

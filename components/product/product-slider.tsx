@@ -3,103 +3,57 @@
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import ProductCard from "./product-card";
-
-type ProductVariant = {
-  id: number;
-  product_id: number;
-  colour: string;
-  storage: string;
-  battery_health: number;
-  price: number;
-  stock: number;
-  image: string;
-  condition: string;
-  inspection_score: number;
-  is_default: boolean;
-  colour_hex: string;
-  sku: string;
-};
-
-type Product = {
-  id: number;
-  title: string;
-  slug: string;
-  brand: string;
-
-  ram: string | null;
-  processor: string | null;
-  screen_size: string | null;
-  operating_system: string | null;
-
-  warranty_months: number | null;
-  original_price: number | null;
-
-  rating: number;
-  review_count: number;
-
-  gallery: string[];
-
-  product_variants: ProductVariant[];
-};
-
-type ProductSliderProps = {
-  products: Product[];
-};
+import type { Product } from "@/types/product";
 
 export default function ProductSlider({
   products,
-}: ProductSliderProps) {
+}: {
+  products: Product[];
+}) {
   const sliderRef = useRef<HTMLDivElement>(null);
 
-  const scrollLeft = () => {
+  const scroll = (direction: "left" | "right") => {
     sliderRef.current?.scrollBy({
-      left: -1200,
-      behavior: "smooth",
-    });
-  };
-
-  const scrollRight = () => {
-    sliderRef.current?.scrollBy({
-      left: 1200,
+      left: direction === "left" ? -900 : 900,
       behavior: "smooth",
     });
   };
 
   return (
-    <>
-      {/* ARROWS */}
-      <div className="mb-8 flex justify-end gap-3">
+    <section>
+      <div className="mb-5 flex justify-end gap-2">
         <button
-          onClick={scrollLeft}
+          type="button"
+          onClick={() => scroll("left")}
           aria-label="Previous products"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#e5e5e5] text-[#666] transition hover:bg-[#dcdcdc]"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e9e5ef] bg-white text-[#514866] transition hover:bg-[#f5f2fc]"
         >
           <ChevronLeft size={18} />
         </button>
 
         <button
-          onClick={scrollRight}
+          type="button"
+          onClick={() => scroll("right")}
           aria-label="Next products"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-black text-white transition hover:opacity-90"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#6b50c9] text-white transition hover:bg-[#5940b3]"
         >
           <ChevronRight size={18} />
         </button>
       </div>
 
-      {/* SLIDER */}
       <div
         ref={sliderRef}
-        className="flex gap-5 overflow-x-auto scroll-smooth scrollbar-hide"
+        className="flex gap-4 overflow-x-auto scroll-smooth pb-3 scrollbar-hide sm:gap-5"
       >
         {products.map((product) => (
           <div
             key={product.id}
-            className="w-[320px] shrink-0"
+            className="w-[260px] shrink-0 sm:w-[280px] lg:w-[290px]"
           >
             <ProductCard product={product} />
           </div>
         ))}
       </div>
-    </>
+    </section>
   );
 }

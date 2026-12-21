@@ -1,6 +1,3 @@
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
-
 import Hero from "@/components/home/hero";
 import CategorySection from "@/components/home/categories";
 import BestDeals from "@/components/home/best-deals";
@@ -12,9 +9,7 @@ import Newsletter from "@/components/home/newsletter";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#f6f4ff]">
-      <Navbar />
-
+    <div className="min-h-screen bg-[#f6f4ff]">
       <Hero />
 
       <CategorySection />
@@ -30,8 +25,6 @@ export default function HomePage() {
       <FaqSection />
 
       <Newsletter />
-
-      <Footer />
-    </main>
+    </div>
   );
 }

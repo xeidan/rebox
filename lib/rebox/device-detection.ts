@@ -9,8 +9,45 @@ export type DeviceDetectionInput = {
 
 type MatchLevel = "exact" | "strong" | "partial" | "unknown";
 
-type DeviceRecord = Record<string, any>;
-type VariantRecord = Record<string, any>;
+type DeviceRecord = {
+  id: number;
+  brand?: string | null;
+  model?: string | null;
+  model_number?: string | null;
+  category?: string | null;
+  release_year?: number | null;
+  specifications?: Record<string, unknown> | null;
+  [key: string]: unknown;
+};
+
+type VariantRecord = {
+  id: number;
+  device_id: number;
+  model_number?: string | null;
+  region?: string | null;
+  storage?: string | null;
+  connectivity?: string | null;
+  specifications?: Record<string, unknown> | null;
+  [key: string]: unknown;
+};
+
+type DeviceCandidate = {
+  device: DeviceRecord;
+  variants: VariantRecord[];
+};
+
+type DeviceDetectionResult = {
+  detected: boolean;
+  status: string;
+  reason?: string;
+  device: DeviceRecord | null;
+  variant: VariantRecord | null;
+  variants: VariantRecord[];
+  candidates: DeviceCandidate[];
+  confidence: number;
+  confidenceLevel: MatchLevel;
+  matchMethod: string | null;
+};
 
 function getConfidenceLevel(confidence: number): MatchLevel {
   if (confidence >= 0.99) return "exact";
@@ -57,6 +94,7 @@ function unmatched(reason: string) {
     device: null,
     variant: null,
     variants: [],
+    candidates: [],
     confidence: 0,
     confidenceLevel: "unknown" as MatchLevel,
     matchMethod: null,
@@ -100,6 +138,7 @@ async function getDeviceResult(
     device,
     variant: selectedVariant ?? null,
     variants,
+    candidates: [],
     confidence,
     confidenceLevel: getConfidenceLevel(confidence),
     matchMethod,
@@ -117,13 +156,14 @@ function unverifiedIdentifier(
     device,
     variant: null,
     variants: [],
+    candidates: [],
     confidence: 0,
     confidenceLevel: "unknown" as MatchLevel,
     matchMethod,
   };
 }
 
-export async function detectDevice(input: DeviceDetectionInput) {
+export async function detectDevice(input: DeviceDetectionInput): Promise<DeviceDetectionResult> {
   if (
     !input ||
     typeof input.value !== "string" ||
@@ -197,6 +237,7 @@ export async function detectDevice(input: DeviceDetectionInput) {
           device: candidates[0].device,
           variant: null,
           variants: candidates[0].variants,
+          candidates: [],
           confidence: 0.95,
           confidenceLevel: "strong" as MatchLevel,
           matchMethod: "exact_model_number",
@@ -342,14 +383,14 @@ export async function detectDevice(input: DeviceDetectionInput) {
       return {
         ...unmatched("Multiple devices match this model."),
         status: "ambiguous",
-        candidates: matches,
+        candidates: matches.map((device) => ({ device, variants: [] })),
       };
     }
 
     if (matches.length === 1) {
       return getDeviceResult(
         matches[0],
-        0.99,
+        0.95,
         "exact_catalogue_model",
       );
     }
