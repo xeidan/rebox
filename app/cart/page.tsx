@@ -179,14 +179,13 @@ export default function CartPage() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                disabled
-                className="mt-6 flex h-13 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#211832] px-5 text-sm font-bold text-white opacity-60"
+              <Link
+                href="/checkout"
+                className="mt-6 flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#211832] px-5 text-sm font-bold text-white hover:bg-[#6b50c9]"
               >
-                Checkout coming soon
+                Continue to checkout
                 <ArrowRight size={16} />
-              </button>
+              </Link>
 
               <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#f7f5fb] p-3">
                 <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[#6b50c9]" />
