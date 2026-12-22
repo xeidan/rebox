@@ -13,6 +13,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
+import AccountMenu from "@/components/account/account-menu";
 
 const LOGO =
   "https://dahlqmbcazlotvybyykx.supabase.co/storage/v1/object/public/branding/rebox-logo.png";
@@ -132,13 +133,7 @@ export default function Navbar() {
             <div className="flex shrink-0 items-center gap-3">
               <CartLink />
 
-              <button
-                type="button"
-                aria-label="Account"
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ececec] bg-white transition-colors hover:bg-[#fafafa]"
-              >
-                <User className="h-5 w-5 text-[#111111]" />
-              </button>
+              <AccountMenu />
             </div>
           </div>
 
@@ -200,13 +195,7 @@ export default function Navbar() {
             <div className="flex shrink-0 items-center gap-2">
               <CartLink mobile />
 
-              <button
-                type="button"
-                aria-label="Account"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#ececec] bg-white"
-              >
-                <User className="h-5 w-5 text-[#111111]" />
-              </button>
+              <AccountMenu mobile />
             </div>
           </div>
 
