@@ -90,16 +90,19 @@ export default function CheckoutForm() {
 
       const createdOrder = result.order;
 
+      const createdOrderId = Number(
+        createdOrder?.order_id ?? createdOrder?.id
+      );
+
       if (
-        !createdOrder ||
-        !Number.isSafeInteger(Number(createdOrder.id)) ||
-        Number(createdOrder.id) <= 0
+        !Number.isSafeInteger(createdOrderId) ||
+        createdOrderId <= 0
       ) {
         throw new Error("The order was created but its ID was not returned.");
       }
 
       const orderData: CheckoutOrder = {
-        id: Number(createdOrder.id),
+        id: createdOrderId,
         order_number:
           typeof createdOrder.order_number === "string"
             ? createdOrder.order_number
