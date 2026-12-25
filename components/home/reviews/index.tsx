@@ -1,89 +1,74 @@
-export default function ReviewsSection() {
-  const reviews = [
-    {
-      name: "Tobi",
-      location: "Lagos",
-      review:
-        "Bought an iPhone 13 from Rebox and honestly expected issues. Phone came clean, battery health was solid, and delivery was fast.",
-    },
+"use client";
 
-    {
-      name: "Amaka",
-      location: "Abuja",
-      review:
-        "I saved over ₦300k compared to buying new. Device looked almost untouched and everything worked perfectly.",
-    },
+import { motion } from "framer-motion";
+import { Star, BadgeCheck } from "lucide-react";
 
-    {
-      name: "David",
-      location: "Port Harcourt",
-      review:
-        "Finally found a trusted place for pre-owned devices in Nigeria. Transparent process and no weird surprises.",
-    },
-  ];
+const REVIEWS = [
+  {
+    name: "Tunde A.",
+    device: "iPhone 15 Pro · 256GB",
+    quote: "Arrived looking completely untouched. Battery health matched the Rebox Verify report down to the exact percentage.",
+  },
+  {
+    name: "Chidinma O.",
+    device: "MacBook Air M2",
+    quote: "Fastest checkout and delivery I have experienced for tech. Knowing every serial was verified gave me total peace of mind.",
+  },
+  {
+    name: "Ibrahim S.",
+    device: "iPad Pro 11\"",
+    quote: "Swapped my older tablet and upgraded in 48 hours. Clean packaging, sharp screen, zero surprises.",
+  },
+];
 
+export function ReviewsSection() {
   return (
-    <section className="px-6 py-20 px-6">
-
-      <div className="mx-auto max-w-7xl px-6">
-
-        {/* HEADER */}
-        <div className="max-w-2xl">
-
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-violet-600">
-            Reviews
+    <section className="rebox-section">
+      <div className="rebox-container">
+        <div className="mb-10 max-w-2xl">
+          <span className="rebox-eyebrow">Verified Buyers</span>
+          <h2 className="rebox-heading mt-3">What people are saying</h2>
+          <p className="mt-3 text-sm text-[#646170] sm:text-base">
+            Real feedback from buyers who switched to verified, pre-owned tech.
           </p>
-
-          <h2 className="mt-3 text-[24px] font-bold tracking-[-0.05em] text-[#111111]">
-            What people Are Saying
-          </h2>
-
-          <p className="mt-5 text-[#111111] font-medium text-[16px] leading-relaxed">
-            Thousands of Nigerians are switching to verified pre-owned
-            devices without paying flagship prices.
-          </p>
-
         </div>
 
-        {/* REVIEWS GRID */}
-        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-
-          {reviews.map((review, index) => (
-            <div
-              key={index}
-              className="rounded-[32px] border border-[#ebe7ff] bg-white p-8"
+        <div className="grid gap-6 md:grid-cols-3">
+          {REVIEWS.map((review, index) => (
+            <motion.article
+              key={review.name}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45, delay: index * 0.08 }}
+              whileHover={{ y: -6 }}
+              className="group flex flex-col justify-between rounded-2xl border border-[#ecebf0] bg-white p-6 shadow-sm transition-shadow duration-300 hover:border-[#6b50c9]/30 hover:shadow-[0_24px_50px_-24px_rgba(107,80,201,0.3)]"
             >
-
-              {/* STARS */}
-              <div className="text-[18px] tracking-tight text-black">
-                ★★★★★
+              <div>
+                <div className="flex items-center gap-1 text-amber-400">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-current" />
+                  ))}
+                </div>
+                <p className="mt-4 text-sm leading-relaxed text-[#211832] sm:text-[15px]">
+                  &ldquo;{review.quote}&rdquo;
+                </p>
               </div>
 
-              {/* REVIEW */}
-              <p className="mt-6 text-[15px] leading-relaxed text-[#3e4450]">
-                “{review.review}”
-              </p>
-
-              {/* USER */}
-              <div className="mt-8">
-
-                <p className="text-[16px] font-semibold text-[#111111]">
-                  {review.name}
-                </p>
-
-                <p className="mt-1 text-sm text-[#6b7280]">
-                  {review.location}, Nigeria
-                </p>
-
+              <div className="mt-6 flex items-center justify-between border-t border-[#ecebf0] pt-4">
+                <div>
+                  <p className="text-sm font-bold text-[#211832]">{review.name}</p>
+                  <p className="text-xs text-[#646170]">{review.device}</p>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#6b50c9]/10 px-2.5 py-1 text-[11px] font-semibold text-[#6b50c9]">
+                  <BadgeCheck className="h-3.5 w-3.5" /> Verified
+                </span>
               </div>
-
-            </div>
+            </motion.article>
           ))}
-
         </div>
-
       </div>
-
     </section>
   );
 }
+export default ReviewsSection;

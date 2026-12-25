@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
-import { CartProvider } from "@/components/cart/cart-provider";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import "./globals.css";
 
 const jakarta = localFont({
@@ -25,11 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
       <body className={`${jakarta.className} min-h-full flex flex-col bg-white text-black`}>
-        <CartProvider>
-          <Navbar />
-          <div className="flex-1">{children}</div>
-          <Footer />
-        </CartProvider>
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

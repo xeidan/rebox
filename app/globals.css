@@ -1,55 +1,155 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-  --background: #ffffff;
+  --background: #f8f7fb;
   --foreground: #17151c;
-  --rebox-accent: #7c3aed;
-  --rebox-canvas: #f8f7fb;
+  --rebox-plum: #211832;
+  --rebox-plum-deep: #140e20;
+  --rebox-accent: #6b50c9;
+  --rebox-accent-bright: #8b5cf6;
+  --rebox-accent-glow: rgba(107, 80, 201, 0.35);
+  --rebox-electric: #38bdf8;
+  --rebox-border: #ecebf0;
+  --rebox-surface: #ffffff;
+  --rebox-muted: #646170;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
+  --color-rebox-plum: var(--rebox-plum);
+  --color-rebox-plum-deep: var(--rebox-plum-deep);
+  --color-rebox-accent: var(--rebox-accent);
+  --color-rebox-accent-bright: var(--rebox-accent-bright);
+  --color-rebox-border: var(--rebox-border);
+  --color-rebox-surface: var(--rebox-surface);
+  --color-rebox-muted: var(--rebox-muted);
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
-  background: var(--background);
 }
 
 body {
-  min-height: 100%;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-button, a, input, select, textarea {
-  -webkit-tap-highlight-color: transparent;
+/* Unified Section Rhythm */
+.rebox-section {
+  padding-top: 5rem;
+  padding-bottom: 5rem;
 }
 
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--rebox-accent);
-  outline-offset: 3px;
+.rebox-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 
-.scrollbar-hide {
+@media (min-width: 640px) {
+  .rebox-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rebox-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+.rebox-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rebox-accent);
+}
+
+.rebox-heading {
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--rebox-plum);
+}
+
+/* Electric Mesh & Shimmer Animations */
+@keyframes electric-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.06); }
+}
+
+@keyframes device-reveal {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.rebox-electric-bg {
+  background: linear-gradient(125deg, #211832 0%, #3b2270 35%, #6b50c9 65%, #1d1430 100%);
+  background-size: 260% 260%;
+  animation: electric-shift 12s ease infinite;
+}
+
+.rebox-electric-text {
+  background: linear-gradient(90deg, #6b50c9 0%, #a855f7 45%, #38bdf8 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: electric-shift 6s ease infinite;
+}
+
+.rebox-float {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.rebox-glow-orb {
+  animation: pulse-glow 7s ease-in-out infinite;
+}
+
+.device-reveal-anim {
+  animation: device-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth Scrollbar Hide for Sliders */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .rebox-electric-bg,
+  .rebox-electric-text,
+  .rebox-float,
+  .rebox-glow-orb,
+  .device-reveal-anim {
+    animation: none !important;
   }
 }

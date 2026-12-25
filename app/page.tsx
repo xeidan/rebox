@@ -9,7 +9,7 @@ import Newsletter from "@/components/home/newsletter";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#f6f4ff]">
+    <div className="min-h-screen bg-white">
       <Hero />
 
       <CategorySection />

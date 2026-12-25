@@ -40,13 +40,43 @@ async function getProduct(slug: string): Promise<Product | null> {
   } as Product;
 }
 
+async function getRecommendedProducts(excludeId: number): Promise<Product[]> {
+  const { data: products, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("status", "active")
+    .neq("id", excludeId)
+    .limit(4);
+
+  if (error || !products?.length) return [];
+
+  const productIds = products.map((p) => p.id);
+  const { data: variants } = await supabase
+    .from("product_variants")
+    .select("*")
+    .in("product_id", productIds);
+
+  const variantsByProduct = new Map<number, ProductVariant[]>();
+  for (const v of (variants ?? []) as ProductVariant[]) {
+    const list = variantsByProduct.get(v.product_id) ?? [];
+    list.push(v);
+    variantsByProduct.set(v.product_id, list);
+  }
+
+  return products
+    .map((p) => ({
+      ...p,
+      product_variants: variantsByProduct.get(p.id) ?? [],
+    }))
+    .filter((p) => p.product_variants.length > 0) as Product[];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
 
   return {
-    title: product ? `${product.title} | REBOX` : "Product not found | REBOX",
-    description: product?.description || `View ${product?.title ?? "this product"} on REBOX.`,
+    title: product ? `${product.title} | REBOX` : "Product not found | REBOX", description: product?.description || `View ${product?.title ?? "this product"} on REBOX.`,
   };
 }
 
@@ -56,5 +86,7 @@ export default async function ProductPage({ params }: Props) {
 
   if (!product || !product.product_variants?.length) notFound();
 
-  return <ProductDetailClient product={product} />;
+  const recommended = await getRecommendedProducts(product.id);
+
+  return <ProductDetailClient product={product} recommended={recommended} />;
 }
