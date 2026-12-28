@@ -153,3 +153,21 @@ body {
     animation: none !important;
   }
 }
+
+/* Bulletproof Gradient Focus Border */
+.rebox-search-shell {
+  border: 1px solid #d9d6e5 !important;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.rebox-search-shell:focus-within {
+  border: 1.5px solid transparent !important;
+  background-image:
+    linear-gradient(#ffffff, #ffffff),
+    linear-gradient(90deg, #38bdf8 0%, #6b50c9 50%, #a855f7 100%) !important;
+  background-origin: border-box !important;
+  background-clip: padding-box, border-box !important;
+  box-shadow: 0 0 0 3px rgba(107, 80, 201, 0.12) !important;
+}

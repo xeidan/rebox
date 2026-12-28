@@ -3,44 +3,166 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowLeft,
+  ChevronRight,
   Menu,
   Search,
-  ShoppingCart,
   ShieldCheck,
+  ShoppingCart,
+  Sparkles,
+  Store,
+  RefreshCw,
+  User,
   X,
-  ChevronDown,
-  ArrowRight,
+  Headphones,
+  Laptop,
+  Smartphone,
+  Tablet,
+  Gamepad2,
+  Watch,
+  Cable,
+  Wrench,
 } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
-import AccountMenu from "@/components/account/account-menu";
 
-const LOGO =
-  "https://dahlqmbcazlotvybyykx.supabase.co/storage/v1/object/public/branding/rebox-logo.png";
+const LOGO = "https://dahlqmbcazlotvybyykx.supabase.co/storage/v1/object/public/branding/rebox-logo.png";
 
-const marketplaceCategories = [
-  { name: "Great Deals", href: "/products/great-deals" },
-  { name: "Smartphones", href: "/products/smartphones" },
-  { name: "Laptops", href: "/products/laptops" },
-  { name: "Tablets", href: "/products/tablets" },
-  { name: "Gaming", href: "/products/gaming" },
-  { name: "Smartwatches", href: "/products/smartwatches" },
-  { name: "Audio", href: "/products/audio" },
-  { name: "Accessories", href: "/products/accessories" },
+type SubCategory = {
+  label: string;
+  href: string;
+  badge?: string;
+  accent: string;
+};
+
+type NavCategory = {
+  id: string;
+  label: string;
+  href: string;
+  icon: React.ReactNode;
+  subcategories: SubCategory[];
+  calloutTitle?: string;
+  calloutText?: string;
+};
+
+const NAV_CATEGORIES: NavCategory[] = [
+  {
+    id: "smartphones",
+    label: "Smartphones",
+    href: "/products/smartphones",
+    icon: <Smartphone className="h-5 w-5 text-[#6b50c9]" />,
+    calloutTitle: "Trade-in",
+    calloutText: "Upgrade your phone & save on your next verified device.",
+    subcategories: [
+      { label: "iPhone", href: "/products?search=iPhone", accent: "from-[#f3f0ff] to-[#e9e4ff]" },
+      { label: "Samsung Galaxy", href: "/products?search=Samsung", accent: "from-[#eef7ff] to-[#e0f0ff]" },
+      { label: "Google Pixel", href: "/products?search=Pixel", accent: "from-[#effaf5] to-[#dcf5e9]" },
+      { label: "All Smartphones", href: "/products/smartphones", accent: "from-[#f8f7fb] to-[#eceaf4]" },
+    ],
+  },
+  {
+    id: "laptops",
+    label: "Laptops",
+    href: "/products/laptops",
+    icon: <Laptop className="h-5 w-5 text-[#6b50c9]" />,
+    calloutTitle: "Rebox Verify",
+    calloutText: "Every laptop passes battery, screen & keyboard checks.",
+    subcategories: [
+      { label: "MacBook", href: "/products?search=MacBook", accent: "from-[#f3f0ff] to-[#e9e4ff]" },
+      { label: "Windows Laptops", href: "/products?search=Laptop", accent: "from-[#eef7ff] to-[#e0f0ff]" },
+      { label: "Gaming Laptops", href: "/products?search=Gaming+Laptop", badge: "Hot", accent: "from-[#fff1f6] to-[#ffe4ee]" },
+      { label: "All Laptops", href: "/products/laptops", accent: "from-[#f8f7fb] to-[#eceaf4]" },
+    ],
+  },
+  {
+    id: "tablets",
+    label: "Tablets",
+    href: "/products/tablets",
+    icon: <Tablet className="h-5 w-5 text-[#6b50c9]" />,
+    subcategories: [
+      { label: "iPad", href: "/products?search=iPad", accent: "from-[#f3f0ff] to-[#e9e4ff]" },
+      { label: "Samsung Tabs", href: "/products?search=Galaxy+Tab", accent: "from-[#eef7ff] to-[#e0f0ff]" },
+      { label: "All Tablets", href: "/products/tablets", accent: "from-[#f8f7fb] to-[#eceaf4]" },
+    ],
+  },
+  {
+    id: "gaming",
+    label: "Gaming",
+    href: "/products/gaming",
+    icon: <Gamepad2 className="h-5 w-5 text-[#6b50c9]" />,
+    subcategories: [
+      { label: "PlayStation", href: "/products?search=PlayStation", accent: "from-[#eef7ff] to-[#e0f0ff]" },
+      { label: "Xbox", href: "/products?search=Xbox", accent: "from-[#effaf5] to-[#dcf5e9]" },
+      { label: "Nintendo", href: "/products?search=Nintendo", accent: "from-[#fff1f2] to-[#ffe4e6]" },
+      { label: "All Gaming", href: "/products/gaming", accent: "from-[#f8f7fb] to-[#eceaf4]" },
+    ],
+  },
+  {
+    id: "smartwatches",
+    label: "Smartwatches",
+    href: "/products/smartwatches",
+    icon: <Watch className="h-5 w-5 text-[#6b50c9]" />,
+    subcategories: [
+      { label: "Apple Watch", href: "/products?search=Apple+Watch", accent: "from-[#f3f0ff] to-[#e9e4ff]" },
+      { label: "Galaxy Watch", href: "/products?search=Galaxy+Watch", accent: "from-[#eef7ff] to-[#e0f0ff]" },
+      { label: "All Watches", href: "/products/smartwatches", accent: "from-[#f8f7fb] to-[#eceaf4]" },
+    ],
+  },
+  {
+    id: "audio",
+    label: "Audio",
+    href: "/products/audio",
+    icon: <Headphones className="h-5 w-5 text-[#6b50c9]" />,
+    subcategories: [
+      { label: "AirPods", href: "/products?search=AirPods", accent: "from-[#f3f0ff] to-[#e9e4ff]" },
+      { label: "Headphones", href: "/products?search=Headphones", accent: "from-[#eef7ff] to-[#e0f0ff]" },
+      { label: "Speakers", href: "/products?search=Speaker", accent: "from-[#effaf5] to-[#dcf5e9]" },
+    ],
+  },
+  {
+    id: "accessories",
+    label: "Accessories",
+    href: "/products/accessories",
+    icon: <Cable className="h-5 w-5 text-[#6b50c9]" />,
+    subcategories: [
+      { label: "Chargers & Cables", href: "/products?search=Charger", accent: "from-[#f8f7fb] to-[#eceaf4]" },
+      { label: "Cases & Covers", href: "/products?search=Case", accent: "from-[#f3f0ff] to-[#e9e4ff]" },
+      { label: "All Accessories", href: "/products/accessories", accent: "from-[#eef7ff] to-[#e0f0ff]" },
+    ],
+  },
 ];
 
-const navLinks = [
-  { name: "Trade In", href: "/trade-in" },
-  { name: "About", href: "/about" },
-  { name: "Support", href: "/support" },
+const SERVICES = [
+  {
+    title: "Rebox Verify",
+    desc: "70-point hardware & battery check",
+    href: "/device",
+    icon: <ShieldCheck className="h-6 w-6 text-[#6b50c9]" />,
+    bg: "from-[#f3f0ff] to-[#e8e2ff]",
+  },
+  {
+    title: "Trade-in",
+    desc: "Swap your old device for credit",
+    href: "/device",
+    icon: <RefreshCw className="h-6 w-6 text-sky-600" />,
+    bg: "from-[#eff8ff] to-[#dff0ff]",
+  },
+  {
+    title: "Warranty Protection",
+    desc: "Buyer coverage on every order",
+    href: "/#faq",
+    icon: <Wrench className="h-6 w-6 text-emerald-600" />,
+    bg: "from-[#effaf5] to-[#ddf5e9]",
+  },
 ];
 
-function SearchBox({ mobile = false }: { mobile?: boolean }) {
-  const router = useRouter();
+function SearchBar({ mobile = false }: { mobile?: boolean }) {
   const [query, setQuery] = useState("");
+  const router = useRouter();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const value = query.trim();
     if (!value) return;
@@ -51,11 +173,17 @@ function SearchBox({ mobile = false }: { mobile?: boolean }) {
     <form
       onSubmit={handleSubmit}
       role="search"
-      className={`rebox-search-shell group flex w-full items-center rounded-full p-[5px] transition-all duration-300 ${mobile ? "h-[46px]" : "h-[56px] max-w-[620px]"}`}
+      className={`rebox-search-shell group flex w-full items-center rounded-full px-1.5 transition-all duration-300 ${
+        mobile ? "h-[44px]" : "h-[46px] max-w-[580px]"
+      }`}
     >
-      <div className="flex h-full w-11 shrink-0 items-center justify-center text-[#898493] transition-colors duration-300 group-focus-within:text-[#6b50c9]">
-        <Search className="h-[19px] w-[19px]" strokeWidth={1.8} />
-      </div>
+      <button
+        type="submit"
+        aria-label="Submit search"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#898493] transition-colors duration-200 hover:text-[#6b50c9] group-focus-within:text-[#6b50c9]"
+      >
+        <Search className="h-[18px] w-[18px]" strokeWidth={1.9} />
+      </button>
 
       <input
         type="text"
@@ -63,7 +191,7 @@ function SearchBox({ mobile = false }: { mobile?: boolean }) {
         onChange={(event) => setQuery(event.target.value)}
         placeholder={mobile ? "Search devices..." : "Search devices, brands and models"}
         aria-label="Search products"
-        className="h-full min-w-0 flex-1 bg-transparent text-[14px] font-medium tracking-[-0.01em] text-[#211e27] outline-none placeholder:font-normal placeholder:text-[#a09ba8]"
+        className="h-full min-w-0 flex-1 bg-transparent pr-3 text-[14px] font-medium tracking-[-0.01em] text-[#211832] outline-none placeholder:font-normal placeholder:text-[#9690a0]"
       />
 
       {query && (
@@ -71,77 +199,92 @@ function SearchBox({ mobile = false }: { mobile?: boolean }) {
           type="button"
           onClick={() => setQuery("")}
           aria-label="Clear search"
-          className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#8d8796] transition hover:bg-[#f2eff8] hover:text-[#5036a8]"
+          className="mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#8d8796] transition hover:bg-[#f2eff8] hover:text-[#6b50c9]"
         >
           <X className="h-4 w-4" />
         </button>
       )}
-
-      <button
-        type="submit"
-        disabled={!query.trim()}
-        aria-label="Submit product search"
-        className="rebox-search-submit flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full text-white transition-all duration-300 hover:-translate-y-px hover:shadow-[0_7px_18px_rgba(107,80,201,0.32)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
-      >
-        <ArrowRight className="h-[19px] w-[19px]" strokeWidth={2.2} />
-      </button>
     </form>
   );
 }
 
-function CartLink({ mobile = false }: { mobile?: boolean }) {
+function CartLink() {
   const { count } = useCart();
 
   return (
     <Link
       href="/cart"
-      aria-label={`Shopping cart, ${count} items`}
-      className={`relative flex shrink-0 items-center justify-center rounded-full border border-[#eceaf0] bg-white text-[#25212d] transition hover:border-[#d8d0ed] hover:bg-[#faf9fc] ${
-        mobile ? "h-10 w-10" : "h-10 w-10"
-      }`}
+      aria-label="Shopping cart"
+      className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#ecebf0] bg-white text-[#211832] transition hover:border-[#6b50c9]/40 hover:text-[#6b50c9]"
     >
-      <ShoppingCart className="h-[18px] w-[18px]" />
-
+      <ShoppingCart className="h-[18px] w-[18px]" strokeWidth={1.9} />
       {count > 0 && (
-        <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#6b50c9] px-1 text-[10px] font-bold text-white">
-          {count > 99 ? "99+" : count}
+        <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#6b50c9] px-1 text-[10px] font-bold text-white shadow-sm">
+          {count}
         </span>
       )}
     </Link>
   );
 }
 
-function VerifyLink({ mobile = false }: { mobile?: boolean }) {
-  return (
-    <Link
-      href="/device"
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold transition ${
-        mobile
-          ? "h-11 border border-[#e9e5f2] bg-[#f7f5fc] px-3.5 text-[#5b43b2] hover:bg-[#f0ecfa]"
-          : "h-10 bg-[#f5f2fb] px-4 text-[#5b43b2] hover:bg-[#eee9f8]"
-      }`}
-    >
-      <ShieldCheck className="h-[17px] w-[17px]" />
-      <span>Rebox Verify</span>
-    </Link>
-  );
-}
-
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileMarketplaceOpen, setMobileMarketplaceOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<"root" | "shop" | "services">("root");
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  function closeMobileMenu() {
-    setMenuOpen(false);
-    setMobileMarketplaceOpen(false);
-  }
+  const openMenu = (id: string) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setActiveMenu(id);
+  };
+
+  const scheduleClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setActiveMenu(null), 140);
+  };
+
+  const toggleMenuClick = (e: React.MouseEvent, id: string) => {
+    e.preventDefault();
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setActiveMenu((prev) => (prev === id ? null : id));
+  };
+
+  const activeCategory = NAV_CATEGORIES.find((c) => c.id === activeMenu);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  const closeMobile = () => {
+    setMobileOpen(false);
+    setTimeout(() => setMobileView("root"), 220);
+  };
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-[#eeedf1] bg-white/95 backdrop-blur-xl">
-        {/* Desktop navigation */}
-        <div className="hidden lg:block">
-          <div className="mx-auto flex h-[68px] max-w-[1440px] items-center gap-8 px-7 xl:px-10">
+      <header
+        className="sticky top-0 z-50 border-b border-[#ecebf0] bg-white/95 backdrop-blur-md"
+        onMouseLeave={scheduleClose}
+      >
+        {/* Top Row: Logo, Search, Actions */}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#ecebf0] text-[#211832] transition hover:border-[#6b50c9]/40 lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+
             <Link href="/" aria-label="REBOX home" className="shrink-0">
               <Image
                 src={LOGO}
@@ -149,191 +292,373 @@ export default function Navbar() {
                 width={125}
                 height={38}
                 priority
-                className="h-auto w-[112px] object-contain"
+                className="h-auto w-[108px] object-contain sm:w-[125px]"
               />
             </Link>
-
-            <div className="flex min-w-0 flex-1 justify-center">
-              <SearchBox />
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2.5">
-              <VerifyLink />
-              <CartLink />
-              <AccountMenu />
-            </div>
           </div>
 
-          <nav
-            aria-label="Main navigation"
-            className="border-t border-[#f1f0f3]"
-          >
-            <div className="mx-auto flex h-[42px] max-w-[1440px] items-center justify-between gap-5 px-7 xl:px-10">
-              <div className="flex h-full items-center gap-6 xl:gap-7">
-                {marketplaceCategories.map((category) => (
-                  <Link
-                    key={category.name}
-                    href={category.href}
-                    className="whitespace-nowrap text-[12px] font-medium text-[#625e69] transition-colors hover:text-[#6b50c9]"
-                  >
-                    {category.name}
-                  </Link>
-                ))}
-              </div>
+          <div className="hidden flex-1 justify-center px-6 lg:flex">
+            <SearchBar />
+          </div>
 
-              <div className="flex shrink-0 items-center gap-5">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    className="whitespace-nowrap text-[12px] font-medium text-[#77727f] transition-colors hover:text-[#6b50c9]"
-                  >
-                    {link.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </nav>
-        </div>
-
-        {/* Mobile navigation */}
-        <div className="lg:hidden">
-          <div className="flex h-[68px] items-center justify-between gap-3 px-4">
-            <button
-              type="button"
-              aria-label="Open menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(true)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#eceaf0] bg-white text-[#25212d]"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-
+          <div className="flex items-center gap-2.5">
             <Link
-              href="/"
-              aria-label="REBOX home"
-              className="flex min-w-0 flex-1 justify-center"
+              href="/device"
+              className="hidden items-center gap-1.5 rounded-full bg-[#f4f1fc] px-3.5 py-2 text-xs font-bold text-[#6b50c9] transition hover:bg-[#eae4fa] sm:inline-flex"
             >
-              <Image
-                src={LOGO}
-                alt="Rebox"
-                width={125}
-                height={38}
-                priority
-                className="h-auto max-h-9 w-auto max-w-full object-contain"
-              />
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Rebox Verify
             </Link>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <CartLink mobile />
-              <AccountMenu mobile />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 px-4 pb-3">
-            <div className="min-w-0 flex-1">
-              <SearchBox mobile />
-            </div>
-            <VerifyLink mobile />
+            <CartLink />
+            <Link
+              href="/account"
+              aria-label="Account"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#ecebf0] bg-white text-[#211832] transition hover:border-[#6b50c9]/40 hover:text-[#6b50c9]"
+            >
+              <User className="h-[18px] w-[18px]" strokeWidth={1.9} />
+            </Link>
           </div>
         </div>
-      </header>
 
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div
-          className="fixed inset-0 z-[100] bg-[#17151c]/40 backdrop-blur-[3px] lg:hidden"
-          onClick={closeMobileMenu}
-        >
-          <div
-            className="absolute inset-y-0 left-0 flex h-full w-full max-w-[380px] flex-col overflow-y-auto border-r border-[#eeedf1] bg-white shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex h-[68px] items-center justify-between border-b border-[#f0eef2] px-5">
-              <Link href="/" onClick={closeMobileMenu}>
-                <Image
-                  src={LOGO}
-                  alt="Rebox"
-                  width={125}
-                  height={38}
-                  className="h-auto w-[108px] object-contain"
-                />
-              </Link>
+        {/* Mobile Search Row */}
+        <div className="px-4 pb-3 lg:hidden">
+          <SearchBar mobile />
+        </div>
 
-              <button
-                type="button"
-                aria-label="Close menu"
-                onClick={closeMobileMenu}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#eceaf0] text-[#35313d] transition hover:bg-[#f8f7fa]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="flex flex-col px-5 pb-10 pt-3">
-              <button
-                type="button"
-                aria-expanded={mobileMarketplaceOpen}
-                onClick={() =>
-                  setMobileMarketplaceOpen((current) => !current)
-                }
-                className="flex items-center justify-between border-b border-[#f0eef2] py-5 text-left text-[17px] font-semibold tracking-tight text-[#211e27]"
-              >
-                <span>Shop devices</span>
-                <ChevronDown
-                  className={`h-5 w-5 text-[#77727f] transition-transform duration-200 ${
-                    mobileMarketplaceOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {mobileMarketplaceOpen && (
-                <div className="border-b border-[#f0eef2] bg-[#faf9fc] px-3 py-2">
-                  {marketplaceCategories.map((category) => (
-                    <Link
-                      key={category.name}
-                      href={category.href}
-                      onClick={closeMobileMenu}
-                      className="block rounded-lg px-3 py-3 text-sm font-medium text-[#625e69] transition hover:bg-[#f1eef8] hover:text-[#6b50c9]"
-                    >
-                      {category.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={closeMobileMenu}
-                  className="border-b border-[#f0eef2] py-5 text-[17px] font-semibold tracking-tight text-[#211e27] transition-colors hover:text-[#6b50c9]"
-                >
-                  {link.name}
-                </Link>
-              ))}
-
+        {/* Desktop Category Strip */}
+        <nav className="hidden border-t border-[#f3f2f6] lg:block">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
+            <div className="flex items-center gap-6">
               <Link
                 href="/products"
-                onClick={closeMobileMenu}
-                className="mt-6 flex items-center justify-between rounded-xl bg-[#f7f5fb] px-4 py-4 text-sm font-semibold text-[#5b43b2] transition hover:bg-[#f0ecfa]"
+                className="flex items-center gap-1.5 border-b-2 border-transparent py-3 text-[13px] font-semibold text-[#6b50c9] transition hover:border-[#6b50c9]"
               >
-                <span>Explore all devices</span>
-                <ArrowRight className="h-4 w-4" />
+                <Sparkles className="h-3.5 w-3.5" />
+                Great Deals
               </Link>
 
-              <Link
-                href="/device"
-                onClick={closeMobileMenu}
-                className="mt-3 flex items-center gap-3 rounded-xl border border-[#ece7f5] px-4 py-4 text-sm font-semibold text-[#5b43b2] transition hover:bg-[#faf9fc]"
-              >
-                <ShieldCheck className="h-5 w-5" />
-                Rebox Verify
+              {NAV_CATEGORIES.map((cat) => {
+                const isActive = activeMenu === cat.id;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={cat.href}
+                    onMouseEnter={() => openMenu(cat.id)}
+                    onFocus={() => openMenu(cat.id)}
+                    onClick={(e) => toggleMenuClick(e, cat.id)}
+                    className={`border-b-2 py-3 text-[13px] font-medium transition-colors ${
+                      isActive
+                        ? "border-[#211832] text-[#211832]"
+                        : "border-transparent text-[#646170] hover:text-[#211832]"
+                    }`}
+                  >
+                    {cat.label}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-5 text-[13px] font-medium text-[#646170]">
+              <Link href="/device" className="transition hover:text-[#211832]">
+                Trade-in
+              </Link>
+              <Link href="/#faq" className="transition hover:text-[#211832]">
+                Support
               </Link>
             </div>
           </div>
-        </div>
-      )}
+        </nav>
+
+        {/* Desktop Full-Width Mega Menu */}
+        <AnimatePresence>
+          {activeCategory && (
+            <motion.div
+              onMouseEnter={() => closeTimer.current && clearTimeout(closeTimer.current)}
+              onMouseLeave={scheduleClose}
+              initial={{ opacity: 0, y: -12, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.99 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-x-0 top-full z-50 hidden border-b border-[#ecebf0] bg-white shadow-[0_24px_60px_-20px_rgba(33,24,50,0.2)] lg:block"
+            >
+              <div className="mx-auto grid max-w-7xl grid-cols-12 gap-8 px-6 py-8">
+                {/* Left Rail: Good to know */}
+                <div className="col-span-3 border-r border-[#f1eff6] pr-6">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#898493]">
+                    Good to know
+                  </p>
+                  <div className="mt-4 space-y-4">
+                    <Link
+                      href="/device"
+                      onClick={() => setActiveMenu(null)}
+                      className="flex items-start gap-3 rounded-xl p-2 transition hover:bg-[#f8f7fb]"
+                    >
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f4f1fc] text-[#6b50c9]">
+                        <RefreshCw className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold text-[#211832]">
+                          {activeCategory.calloutTitle ?? "Trade-in"}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#646170]">
+                          {activeCategory.calloutText ??
+                            "Swap your current device for instant credit on Rebox."}
+                        </p>
+                      </div>
+                    </Link>
+
+                    <Link
+                      href="/device"
+                      onClick={() => setActiveMenu(null)}
+                      className="flex items-start gap-3 rounded-xl p-2 transition hover:bg-[#f8f7fb]"
+                    >
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                        <ShieldCheck className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold text-[#211832]">Rebox Verify</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#646170]">
+                          Every device passes our multi-point inspection before shipping.
+                        </p>
+                      </div>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Right Grid: Subcategories */}
+                <div className="col-span-9">
+                  <div className="mb-5 flex items-center justify-between">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#898493]">
+                      Categories
+                    </p>
+                    <Link
+                      href={activeCategory.href}
+                      onClick={() => setActiveMenu(null)}
+                      className="text-xs font-bold text-[#211832] underline decoration-[#6b50c9]/40 underline-offset-4 transition hover:text-[#6b50c9]"
+                    >
+                      See all
+                    </Link>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-4">
+                    {activeCategory.subcategories.map((sub, idx) => (
+                      <motion.div
+                        key={sub.label}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.04, duration: 0.2, ease: "easeOut" }}
+                      >
+                      <Link
+                        href={sub.href}
+                        onClick={() => setActiveMenu(null)}
+                        className="group flex flex-col gap-2.5"
+                      >
+                        <div
+                          className={`relative flex aspect-[4/3] items-center justify-center rounded-2xl bg-gradient-to-br ${sub.accent} p-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md`}
+                        >
+                          {sub.badge && (
+                            <span className="absolute right-2.5 top-2.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#6b50c9] shadow-sm">
+                              {sub.badge}
+                            </span>
+                          )}
+                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/80 shadow-sm backdrop-blur">
+                            {activeCategory.icon}
+                          </div>
+                        </div>
+                        <span className="text-sm font-semibold text-[#211832] transition group-hover:text-[#6b50c9]">
+                          {sub.label}
+                        </span>
+                      </Link>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Desktop Dim Backdrop */}
+      <AnimatePresence>
+        {activeCategory && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setActiveMenu(null)}
+            className="fixed inset-0 z-40 hidden bg-[#211832]/30 backdrop-blur-[1px] lg:block"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Full-Screen Drill-Down Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] flex bg-[#211832]/40 lg:hidden"
+          >
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              className="flex h-full w-full max-w-sm flex-col bg-white shadow-2xl"
+            >
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between border-b border-[#ecebf0] px-5 py-4">
+                {mobileView === "root" ? (
+                  <Link href="/" onClick={closeMobile} aria-label="REBOX home" className="shrink-0">
+                    <Image
+                      src={LOGO}
+                      alt="Rebox"
+                      width={125}
+                      height={38}
+                      className="h-auto w-[108px] object-contain"
+                    />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setMobileView("root")}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#ecebf0] text-[#211832]"
+                    aria-label="Back"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
+                )}
+
+                {mobileView !== "root" && (
+                  <span className="text-sm font-bold text-[#211832]">
+                    {mobileView === "shop" ? "Shop" : "Services"}
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={closeMobile}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#ecebf0] text-[#211832]"
+                  aria-label="Close menu"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Drawer Body */}
+              <div className="flex-1 overflow-y-auto">
+                {mobileView === "root" && (
+                  <div>
+                    <div className="flex items-center justify-between bg-[#f8f7fb] px-5 py-3 text-xs font-semibold text-[#646170]">
+                      <span className="rounded-full border border-[#e5e2ef] bg-white px-3 py-1 text-[#211832]">
+                        NG · NGN
+                      </span>
+                      <span>Lagos, Nigeria</span>
+                    </div>
+
+                    <div className="divide-y divide-[#f3f2f6] px-5 py-2">
+                      <Link
+                        href="/products"
+                        onClick={closeMobile}
+                        className="flex items-center gap-3.5 py-4 text-sm font-bold text-[#6b50c9]"
+                      >
+                        <Sparkles className="h-5 w-5" />
+                        Great deals
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => setMobileView("shop")}
+                        className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold text-[#211832]"
+                      >
+                        <span className="flex items-center gap-3.5">
+                          <Store className="h-5 w-5 text-[#646170]" />
+                          Shop
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-[#898493]" />
+                      </button>
+
+                      <Link
+                        href="/device"
+                        onClick={closeMobile}
+                        className="flex items-center gap-3.5 py-4 text-sm font-semibold text-[#211832]"
+                      >
+                        <RefreshCw className="h-5 w-5 text-[#646170]" />
+                        Trade-in
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => setMobileView("services")}
+                        className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold text-[#211832]"
+                      >
+                        <span className="flex items-center gap-3.5">
+                          <ShieldCheck className="h-5 w-5 text-[#646170]" />
+                          Services
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-[#898493]" />
+                      </button>
+                    </div>
+
+                    <div className="mt-4 space-y-4 border-t border-[#f3f2f6] px-5 py-5 text-sm font-semibold text-[#211832]">
+                      <Link href="/device" onClick={closeMobile} className="block">
+                        Rebox Verify
+                      </Link>
+                      <Link href="/#reviews" onClick={closeMobile} className="block">
+                        Reviews
+                      </Link>
+                      <Link href="/#faq" onClick={closeMobile} className="block">
+                        Need help?
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {mobileView === "shop" && (
+                  <div className="divide-y divide-[#f3f2f6] px-5 py-2">
+                    {NAV_CATEGORIES.map((cat) => (
+                      <Link
+                        key={cat.id}
+                        href={cat.href}
+                        onClick={closeMobile}
+                        className="flex items-center justify-between py-4 text-sm font-semibold text-[#211832]"
+                      >
+                        <span>{cat.label}</span>
+                        <ChevronRight className="h-4 w-4 text-[#898493]" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {mobileView === "services" && (
+                  <div className="grid grid-cols-2 gap-4 p-5">
+                    {SERVICES.map((svc) => (
+                      <Link
+                        key={svc.title}
+                        href={svc.href}
+                        onClick={closeMobile}
+                        className="flex flex-col gap-2"
+                      >
+                        <div
+                          className={`flex aspect-[4/3] items-center justify-center rounded-2xl bg-gradient-to-br ${svc.bg}`}
+                        >
+                          {svc.icon}
+                        </div>
+                        <p className="text-sm font-bold text-[#211832]">{svc.title}</p>
+                        <p className="text-[11px] leading-snug text-[#646170]">{svc.desc}</p>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.aside>
+            <div className="flex-1" onClick={closeMobile} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
