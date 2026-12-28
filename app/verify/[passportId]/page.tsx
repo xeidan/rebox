@@ -1,15 +1,14 @@
 import Link from "next/link";
-import { ArrowLeft, QrCode, ShieldCheck, ExternalLink } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import TrustReport, {
   type PassportCheckItem,
 } from "@/components/intelligence/trust-report";
+import PassportQrCard from "@/components/intelligence/passport-qr-card";
 
 type Props = {
   params: Promise<{ passportId: string }>;
 };
 
-// Temporary deterministic sample data so /verify/[passportId] works immediately
-// before live Supabase passport rows are connected.
 const SAMPLE_CHECKS: PassportCheckItem[] = [
   {
     id: "imei",
@@ -58,7 +57,6 @@ export default async function VerifyPassportPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-[#f8f7fb] px-4 py-10 text-[#211832] sm:px-6 lg:px-8 lg:py-14">
       <div className="mx-auto max-w-4xl">
-        {/* Top bar */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
@@ -74,7 +72,6 @@ export default async function VerifyPassportPage({ params }: Props) {
           </span>
         </div>
 
-        {/* Flagship Trust Report */}
         <TrustReport
           passportId={cleanId}
           deviceName="iPhone 14 Pro"
@@ -87,31 +84,7 @@ export default async function VerifyPassportPage({ params }: Props) {
           checks={SAMPLE_CHECKS}
         />
 
-        {/* Shareable QR Verification Card */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-5 rounded-[2rem] border border-[#e8e3f3] bg-white p-6 sm:p-8">
-          <div className="flex items-start gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#ebe7f4] bg-[#f8f6fc] text-[#6b50c9]">
-              <QrCode className="h-8 w-8" />
-            </div>
-            <div>
-              <h3 className="text-lg font-extrabold text-[#211832]">
-                Shareable QR Verification Card
-              </h3>
-              <p className="mt-1 max-w-md text-sm text-[#646170]">
-                Attach this passport link to listings on WhatsApp, Instagram, or
-                Jiji so buyers can inspect the exact status before paying.
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/products"
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#6b50c9] px-6 text-xs font-bold text-white shadow-sm transition hover:bg-[#5a40b5]"
-          >
-            Browse verified devices
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
-        </div>
+        <PassportQrCard passportId={cleanId} />
       </div>
     </main>
   );
