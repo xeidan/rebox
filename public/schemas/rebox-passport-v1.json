@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rebox.example/schemas/rebox-passport-v1.json",
+  "title": "Rebox Device Passport",
+  "description": "Open, auditable JSON schema for used-device verification passports, diagnostic checks, and tamper-evident SHA-256 evidence records.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "passportId",
+    "device",
+    "trust",
+    "checks",
+    "generatedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "passportId": {
+      "type": "string",
+      "minLength": 4
+    },
+    "device": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "modelCode": { "type": "string" },
+        "storage": { "type": "string" },
+        "imeiMasked": { "type": "string" }
+      }
+    },
+    "trust": {
+      "type": "object",
+      "required": ["tier", "reason", "coveragePercent", "score"],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": ["Verified", "Partially Verified", "Flagged", "Unverified"]
+        },
+        "reason": { "type": "string" },
+        "coveragePercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "score": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "evidenceHash": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "weight", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "weight": { "type": "number", "minimum": 0 },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail", "not_checked", "unavailable"]
+          },
+          "notes": { "type": "string" },
+          "checkedAt": { "type": ["string", "null"], "format": "date-time" }
+        }
+      }
+    },
+    "verifyUrl": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" }
+  }
+}
