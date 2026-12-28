@@ -14,4 +14,6 @@
 - [ ] **Stage 3 — Diagnostics & Scoring:** Implement `lib/rebox/diagnostics.ts`, `score.ts`, `trust.ts`, and rename/implement `valutaion.ts` -> `valuation.ts`
 - [ ] **Stage 4 — AI Layer:**
   - Plain-English explanation endpoint reading ONLY `passport.aiContext`
-  - Screenshot / About-screen OCR upload to auto-fill Model + Model Number + IMEI
+  - Screenshot / About-screen OCR upload to auto-fill Model + Model Number + IMEI 
+
+  what potential features could i add
